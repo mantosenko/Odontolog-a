@@ -1,0 +1,639 @@
+```html
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Malla interactiva — Odontología UBA (Régimen 2026)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #fbfbfc;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --accent: #9ad3bc;
+    --accent-2: #f7c6c7;
+    --accent-3: #fce3a6;
+    --shadow: 0 6px 18px rgba(16,24,40,0.06);
+    --radius: 12px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg, #f6fbf9 0%, #fbfcff 100%);
+    color:#0f172a;
+    padding:20px;
+  }
+  header{display:flex;gap:16px;align-items:center;margin-bottom:18px;}
+  .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:var(--shadow);font-size:18px;}
+  h1{font-size:20px;margin:0;}
+  p.lead{margin:0;color:var(--muted);font-size:13px;}
+  .controls{margin-left:auto;display:flex;gap:8px;align-items:center;}
+  button{border:0;padding:8px 12px;border-radius:10px;background:var(--card);box-shadow:var(--shadow);cursor:pointer;font-weight:600;}
+  button.ghost{background:transparent;border:1px solid rgba(15,23,42,0.06);}
+  .board{display:grid;grid-template-columns: repeat(6, 1fr);gap:18px;align-items:start;}
+  .column{background:var(--card);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);min-height:240px;}
+  .col-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .col-title{font-weight:700;font-size:14px;}
+  .col-sub{font-size:12px;color:var(--muted);}
+  .subject{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));box-shadow: 0 4px 10px rgba(2,6,23,0.04);border:1px solid rgba(15,23,42,0.04);cursor:pointer;transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;position:relative;}
+  .subject:hover{ transform: translateY(-4px); box-shadow:0 8px 22px rgba(2,6,23,0.06); }
+  .dot{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:white;}
+  .meta{flex:1;}
+  .sub-name{font-weight:600;font-size:13px;margin-bottom:2px;}
+  .sub-info{font-size:12px;color:var(--muted);}
+  .subject.approved{ opacity:0.8; border:1px solid rgba(0,0,0,0.06); }
+  .subject.locked{ opacity:0.55; filter:grayscale(.05); }
+  .tooltip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:#111827;color:white;padding:8px 10px;border-radius:8px;font-size:12px;white-space:nowrap;box-shadow:0 8px 20px rgba(2,6,23,0.36);opacity:0;pointer-events:none;transition:opacity .12s;z-index:40;}
+  .subject:hover .tooltip{ opacity:1; pointer-events:auto; }
+  /* color areas */
+  .c-basicas{ background: linear-gradient(180deg,#c7f0e6 0%, #9ad3bc 100%); color: #0b3b2e; }
+  .c-clinica{ background: linear-gradient(180deg,#f9d1d5 0%, #f7c6c7 100%); color: #4a1518; }
+  .c-preclinica{ background: linear-gradient(180deg,#fff3c9 0%, #fce3a6 100%); color: #5b3b00; }
+  .c-optativa{ background: linear-gradient(180deg,#dfe9ff 0%, #c7d9ff 100%); color:#102a66; }
+  @media (max-width:1100px){ .board{ grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width:700px){ .board{ grid-template-columns: repeat(1, 1fr); } }
+  .legend{ margin-top:12px; font-size:13px; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap; }
+  .lg-dot{ width:16px;height:16px;border-radius:4px;display:inline-block; }
+  /* small helper */
+  .small-muted{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">UBA</div>
+  <div>
+    <h1>Malla interactiva — Odontología UBA (Régimen 2026)</h1>
+    <p class="lead">Organizada por años. Clic para marcar aprobada. Correlativas bloquean hasta aprobar requisitos. Progreso en localStorage.</p>
+  </div>
+  <div class="controls">
+    <button id="exportBtn" title="Exportar progreso">Exportar JSON</button>
+    <button id="resetBtn" class="ghost" title="Resetear progreso">Resetear</button>
+  </div>
+</header>
+
+<main>
+  <section class="board" id="board">
+    <!-- 1er Año -->
+    <div class="column" data-year="1">
+      <div class="col-header"><div><div class="col-title">1º Año</div><div class="col-sub">Ciclo básico</div></div></div>
+
+      <div class="subject" data-id="QUIMICA" data-prereqs="" data-area="basicas" tabindex="0">
+        <div class="dot c-preclinica">Q</div>
+        <div class="meta"><div class="sub-name">Química</div><div class="sub-info">Asignatura de 1er año</div></div>
+        <div class="tooltip">Haz clic para marcar como aprobada</div>
+      </div>
+
+      <div class="subject" data-id="MATEMATICA" data-prereqs="" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">M</div>
+        <div class="meta"><div class="sub-name">Matemática</div><div class="sub-info">Asignatura de 1er año</div></div>
+        <div class="tooltip">Haz clic para marcar como aprobada</div>
+      </div>
+
+      <div class="subject" data-id="FISICA_BIOFISICA" data-prereqs="" data-area="basicas" tabindex="0">
+        <div class="dot c-preclinica">F</div>
+        <div class="meta"><div class="sub-name">Física e Introducción a la Biofísica</div><div class="sub-info">Asignatura de 1er año</div></div>
+        <div class="tooltip">Haz clic para marcar como aprobada</div>
+      </div>
+
+      <div class="subject" data-id="BIOLOGIA_CELULAR" data-prereqs="" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">B</div>
+        <div class="meta"><div class="sub-name">Biología e Introducción a la Biología Celular</div><div class="sub-info">Asignatura de 1er año</div></div>
+        <div class="tooltip">Haz clic para marcar como aprobada</div>
+      </div>
+
+      <div class="subject" data-id="PENSAMIENTO_CIENTIFICO" data-prereqs="" data-area="basicas" tabindex="0">
+        <div class="dot c-optativa">PC</div>
+        <div class="meta"><div class="sub-name">Introducción al Pensamiento Científico</div><div class="sub-info">Asignatura de 1er año</div></div>
+        <div class="tooltip">Haz clic para marcar como aprobada</div>
+      </div>
+
+      <div class="subject" data-id="SOCIEDAD_ESTADO" data-prereqs="" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">SE</div>
+        <div class="meta"><div class="sub-name">Introducción al Conocimiento de la Sociedad y el Estado</div><div class="sub-info">Asignatura de 1er año</div></div>
+        <div class="tooltip">Haz clic para marcar como aprobada</div>
+      </div>
+    </div>
+
+    <!-- 2do Año -->
+    <div class="column" data-year="2">
+      <div class="col-header"><div><div class="col-title">2º Año</div><div class="col-sub">Ciclo inicial</div></div></div>
+
+      <div class="subject" data-id="N100_INGLES_TECNICO" data-prereqs="QUIMICA,MATEMATICA,FISICA_BIOFISICA,BIOLOGIA_CELULAR,PENSAMIENTO_CIENTIFICO,SOCIEDAD_ESTADO" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N100</div>
+        <div class="meta"><div class="sub-name">N100 — Inglés Técnico</div><div class="sub-info">A/B — Requiere 1er año</div></div>
+        <div class="tooltip">Bloqueada — falta: ...</div>
+      </div>
+
+      <div class="subject" data-id="N101_ANATOMIA_GENERAL" data-prereqs="QUIMICA,MATEMATICA,FISICA_BIOFISICA,BIOLOGIA_CELULAR,PENSAMIENTO_CIENTIFICO,SOCIEDAD_ESTADO" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N101</div>
+        <div class="meta"><div class="sub-name">N101 — Anatomía General y Estomatológica</div><div class="sub-info">Anual — Requiere 1er año</div></div>
+        <div class="tooltip">Bloqueada — falta: ...</div>
+      </div>
+
+      <div class="subject" data-id="N102_BIOQUIMICA_GENERAL" data-prereqs="QUIMICA,MATEMATICA,FISICA_BIOFISICA,BIOLOGIA_CELULAR,PENSAMIENTO_CIENTIFICO,SOCIEDAD_ESTADO" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N102</div>
+        <div class="meta"><div class="sub-name">N102 — Bioquímica General</div><div class="sub-info">A — Requiere 1er año</div></div>
+        <div class="tooltip">Bloqueada — falta: ...</div>
+      </div>
+
+      <div class="subject" data-id="N103_HISTOLOGIA_EMBRIOLOGIA" data-prereqs="QUIMICA,MATEMATICA,FISICA_BIOFISICA,BIOLOGIA_CELULAR,PENSAMIENTO_CIENTIFICO,SOCIEDAD_ESTADO" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N103</div>
+        <div class="meta"><div class="sub-name">N103 — Histología y Embriología</div><div class="sub-info">A — Requiere 1er año</div></div>
+        <div class="tooltip">Bloqueada — falta: ...</div>
+      </div>
+
+      <div class="subject" data-id="N105_INMUNO_MICRO_I" data-prereqs="N102_BIOQUIMICA_GENERAL,N103_HISTOLOGIA_EMBRIOLOGIA" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N105</div>
+        <div class="meta"><div class="sub-name">N105 — Inmunología y Microbiología I</div><div class="sub-info">B — Requiere N102, N103</div></div>
+        <div class="tooltip">Bloqueada — falta: N102_BIOQUIMICA_GENERAL, N103_HISTOLOGIA_EMBRIOLOGIA</div>
+      </div>
+
+      <div class="subject" data-id="N106_BIOLOGIA_BUCAL" data-prereqs="N102_BIOQUIMICA_GENERAL,N103_HISTOLOGIA_EMBRIOLOGIA" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N106</div>
+        <div class="meta"><div class="sub-name">N106 — Biología Bucal</div><div class="sub-info">B — Requiere N102, N103</div></div>
+        <div class="tooltip">Bloqueada — falta: N102_BIOQUIMICA_GENERAL, N103_HISTOLOGIA_EMBRIOLOGIA</div>
+      </div>
+
+      <div class="subject" data-id="N108_BIOFISICA_APLICADA" data-prereqs="N102_BIOQUIMICA_GENERAL" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N108</div>
+        <div class="meta"><div class="sub-name">N108 — Biofísica Aplicada a la Práctica Odontológica</div><div class="sub-info">B — Requiere N102</div></div>
+        <div class="tooltip">Bloqueada — falta: N102_BIOQUIMICA_GENERAL</div>
+      </div>
+
+      <div class="subject" data-id="N110_INSERCION_TEMPRANA" data-prereqs="QUIMICA,MATEMATICA,FISICA_BIOFISICA,BIOLOGIA_CELULAR,PENSAMIENTO_CIENTIFICO,SOCIEDAD_ESTADO" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N110</div>
+        <div class="meta"><div class="sub-name">N110 — Inserción Temprana en la Clínica</div><div class="sub-info">B — Requiere 1er año</div></div>
+        <div class="tooltip">Bloqueada — falta: ...</div>
+      </div>
+
+      <div class="subject" data-id="N111_DIAGNOSTICO_IMAGENES" data-prereqs="N103_HISTOLOGIA_EMBRIOLOGIA" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N111</div>
+        <div class="meta"><div class="sub-name">N111 — Diagnóstico por Imágenes con Radiofísica Sanitaria</div><div class="sub-info">B — Requiere N103</div></div>
+        <div class="tooltip">Bloqueada — falta: N103_HISTOLOGIA_EMBRIOLOGIA</div>
+      </div>
+    </div>
+
+    <!-- 3er Año -->
+    <div class="column" data-year="3">
+      <div class="col-header"><div><div class="col-title">3º Año</div><div class="col-sub">Ciclo preclínico / inicial clínico</div></div></div>
+
+      <div class="subject" data-id="N201_FISIOLOGIA" data-prereqs="N106_BIOLOGIA_BUCAL,N108_BIOFISICA_APLICADA" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N201</div>
+        <div class="meta"><div class="sub-name">N201 — Fisiología</div><div class="sub-info">Anual — Requiere N106, N108</div></div>
+        <div class="tooltip">Bloqueada — falta: N106_BIOLOGIA_BUCAL, N108_BIOFISICA_APLICADA</div>
+      </div>
+
+      <div class="subject" data-id="N202_PATOLOGIA_GENERAL" data-prereqs="N105_INMUNO_MICRO_I,N106_BIOLOGIA_BUCAL" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N202</div>
+        <div class="meta"><div class="sub-name">N202 — Patología General</div><div class="sub-info">A — Requiere N105, N106</div></div>
+        <div class="tooltip">Bloqueada — falta: N105_INMUNO_MICRO_I, N106_BIOLOGIA_BUCAL</div>
+      </div>
+
+      <div class="subject" data-id="N203_MATERIALES_DENTALES_I" data-prereqs="N108_BIOFISICA_APLICADA" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N203</div>
+        <div class="meta"><div class="sub-name">N203 — Materiales Dentales I</div><div class="sub-info">A — Requiere N108</div></div>
+        <div class="tooltip">Bloqueada — falta: N108_BIOFISICA_APLICADA</div>
+      </div>
+
+      <div class="subject" data-id="N204_PRECLINICA_ODON_RESTAURADORA_I" data-prereqs="N101_ANATOMIA_GENERAL,N110_INSERCION_TEMPRANA,N106_BIOLOGIA_BUCAL" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N204</div>
+        <div class="meta"><div class="sub-name">N204 — Preclínica de Odontología Restauradora I</div><div class="sub-info">A — Requiere N101, N110, N106</div></div>
+        <div class="tooltip">Bloqueada — falta: N101_ANATOMIA_GENERAL, N110_INSERCION_TEMPRANA, N106_BIOLOGIA_BUCAL</div>
+      </div>
+
+      <div class="subject" data-id="N206_ODONTO_PREVENTIVA_I" data-prereqs="N101_ANATOMIA_GENERAL,N105_INMUNO_MICRO_I,N106_BIOLOGIA_BUCAL,N110_INSERCION_TEMPRANA,N111_DIAGNOSTICO_IMAGENES" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N206</div>
+        <div class="meta"><div class="sub-name">N206 — Odontología Preventiva y Mínimamente Invasiva I</div><div class="sub-info">A — Requiere N101, N105, N106, N110, N111</div></div>
+        <div class="tooltip">Bloqueada — falta: N101_ANATOMIA_GENERAL, N105_INMUNO_MICRO_I, ...</div>
+      </div>
+
+      <div class="subject" data-id="N211_PRECLINICA_QUIRURGICA_ANESTESIA" data-prereqs="N101_ANATOMIA_GENERAL,N110_INSERCION_TEMPRANA,N105_INMUNO_MICRO_I" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N211</div>
+        <div class="meta"><div class="sub-name">N211 — Preclínica Quirúrgica y Anestesia</div><div class="sub-info">A — Requiere N101, N110, N105</div></div>
+        <div class="tooltip">Bloqueada — falta: N101_ANATOMIA_GENERAL, N110_INSERCION_TEMPRANA, N105_INMUNO_MICRO_I</div>
+      </div>
+
+      <div class="subject" data-id="N205_MICROBIOLOGIA_II" data-prereqs="N105_INMUNO_MICRO_I" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N205</div>
+        <div class="meta"><div class="sub-name">N205 — Microbiología II</div><div class="sub-info">A — Requiere N105</div></div>
+        <div class="tooltip">Bloqueada — falta: N105_INMUNO_MICRO_I</div>
+      </div>
+
+      <div class="subject" data-id="N207_ODONTO_PREVENTIVA_II" data-prereqs="N204_PRECLINICA_ODON_RESTAURADORA_I,N206_ODONTO_PREVENTIVA_I,N211_PRECLINICA_QUIRURGICA_ANESTESIA" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N207</div>
+        <div class="meta"><div class="sub-name">N207 — Odontología Preventiva y Mínimamente Invasiva II</div><div class="sub-info">B — Requiere N204, N206, N211</div></div>
+        <div class="tooltip">Bloqueada — falta: N204_PRECLINICA_ODON_RESTAURADORA_I, ...</div>
+      </div>
+
+      <div class="subject" data-id="N208_PRECLINICA_ODON_RESTAURADORA_II" data-prereqs="N203_MATERIALES_DENTALES_I,N204_PRECLINICA_ODON_RESTAURADORA_I,N206_ODONTO_PREVENTIVA_I" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N208</div>
+        <div class="meta"><div class="sub-name">N208 — Preclínica de Odontología Restauradora II</div><div class="sub-info">B — Requiere N203, N204, N206</div></div>
+        <div class="tooltip">Bloqueada — falta: N203_MATERIALES_DENTALES_I, ...</div>
+      </div>
+
+      <div class="subject" data-id="N209_ENDODONCIA_I" data-prereqs="N204_PRECLINICA_ODON_RESTAURADORA_I,N206_ODONTO_PREVENTIVA_I,N211_PRECLINICA_QUIRURGICA_ANESTESIA" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N209</div>
+        <div class="meta"><div class="sub-name">N209 — Endodoncia I</div><div class="sub-info">B — Requiere N204, N206, N211</div></div>
+        <div class="tooltip">Bloqueada — falta: N204_PRECLINICA_ODON_RESTAURADORA_I, ...</div>
+      </div>
+
+      <div class="subject" data-id="N210_PATOLOGIA_BUCAL" data-prereqs="N202_PATOLOGIA_GENERAL" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N210</div>
+        <div class="meta"><div class="sub-name">N210 — Patología Bucal</div><div class="sub-info">B — Requiere N202</div></div>
+        <div class="tooltip">Bloqueada — falta: N202_PATOLOGIA_GENERAL</div>
+      </div>
+
+      <div class="subject" data-id="N212_MATERIALES_DENTALES_II" data-prereqs="N203_MATERIALES_DENTALES_I" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N212</div>
+        <div class="meta"><div class="sub-name">N212 — Materiales Dentales II</div><div class="sub-info">B — Requiere N203</div></div>
+        <div class="tooltip">Bloqueada — falta: N203_MATERIALES_DENTALES_I</div>
+      </div>
+
+      <div class="subject" data-id="N213_BIOETICA" data-prereqs="N110_INSERCION_TEMPRANA" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N213</div>
+        <div class="meta"><div class="sub-name">N213 — Bioética y Ejercicio Profesional</div><div class="sub-info">B — Requiere N110</div></div>
+        <div class="tooltip">Bloqueada — falta: N110_INSERCION_TEMPRANA</div>
+      </div>
+
+      <div class="subject" data-id="N214_INTRO_PERIODONCIA" data-prereqs="N206_ODONTO_PREVENTIVA_I" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N214</div>
+        <div class="meta"><div class="sub-name">N214 — Introducción a la Periodoncia</div><div class="sub-info">B — Requiere N206</div></div>
+        <div class="tooltip">Bloqueada — falta: N206_ODONTO_PREVENTIVA_I</div>
+      </div>
+
+    </div>
+
+    <!-- 4to Año -->
+    <div class="column" data-year="4">
+      <div class="col-header"><div><div class="col-title">4º Año</div><div class="col-sub">Ciclo clínico avanzado</div></div></div>
+
+      <div class="subject" data-id="N302_PRECLINICA_REHAB_PROTETICA" data-prereqs="N208_PRECLINICA_ODON_RESTAURADORA_II,N212_MATERIALES_DENTALES_II" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N302</div>
+        <div class="meta"><div class="sub-name">N302 — Preclínica de Rehabilitación Protética</div><div class="sub-info">Anual — Requiere N208, N212</div></div>
+        <div class="tooltip">Bloqueada — falta: N208_PRECLINICA_ODON_RESTAURADORA_II, N212_MATERIALES_DENTALES_II</div>
+      </div>
+
+      <div class="subject" data-id="N303_FARMACOLOGIA" data-prereqs="N201_FISIOLOGIA,N202_PATOLOGIA_GENERAL" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N303</div>
+        <div class="meta"><div class="sub-name">N303 — Farmacología</div><div class="sub-info">Anual — Requiere N201, N202</div></div>
+        <div class="tooltip">Bloqueada — falta: N201_FISIOLOGIA, N202_PATOLOGIA_GENERAL</div>
+      </div>
+
+      <div class="subject" data-id="N304_MEDICINA_INTERNA" data-prereqs="N201_FISIOLOGIA,N210_PATOLOGIA_BUCAL,N110_INSERCION_TEMPRANA" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N304</div>
+        <div class="meta"><div class="sub-name">N304 — Medicina Interna en la Práctica Odontológica</div><div class="sub-info">Anual — Requiere N201, N210, N110</div></div>
+        <div class="tooltip">Bloqueada — falta: N201_FISIOLOGIA, N210_PATOLOGIA_BUCAL, N110_INSERCION_TEMPRANA</div>
+      </div>
+
+      <div class="subject" data-id="N308_ENDODONCIA_II" data-prereqs="N205_MICROBIOLOGIA_II,N210_PATOLOGIA_BUCAL,N208_PRECLINICA_ODON_RESTAURADORA_II,N209_ENDODONCIA_I,N207_ODONTO_PREVENTIVA_II" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N308</div>
+        <div class="meta"><div class="sub-name">N308 — Endodoncia II</div><div class="sub-info">Anual — Requiere varios</div></div>
+        <div class="tooltip">Bloqueada — falta: N205_MICROBIOLOGIA_II, ...</div>
+      </div>
+
+      <div class="subject" data-id="N309_PERIODONCIA" data-prereqs="N205_MICROBIOLOGIA_II,N210_PATOLOGIA_BUCAL,N207_ODONTO_PREVENTIVA_II,N214_INTRO_PERIODONCIA" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N309</div>
+        <div class="meta"><div class="sub-name">N309 — Periodoncia</div><div class="sub-info">Anual — Requiere varios</div></div>
+        <div class="tooltip">Bloqueada — falta: N205_MICROBIOLOGIA_II, ...</div>
+      </div>
+
+      <div class="subject" data-id="N310_ODONTO_RESTAURADORA" data-prereqs="N207_ODONTO_PREVENTIVA_II,N208_PRECLINICA_ODON_RESTAURADORA_II,N212_MATERIALES_DENTALES_II" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N310</div>
+        <div class="meta"><div class="sub-name">N310 — Odontología Restauradora</div><div class="sub-info">Anual — Requiere N207, N208, N212</div></div>
+        <div class="tooltip">Bloqueada — falta: N207_ODONTO_PREVENTIVA_II, ...</div>
+      </div>
+
+      <div class="subject" data-id="N306_BIOESTADISTICA" data-prereqs="N100_INGLES_TECNICO" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N306</div>
+        <div class="meta"><div class="sub-name">N306 — Bioestadística y Metodología de la Investigación</div><div class="sub-info">A — Requiere N100</div></div>
+        <div class="tooltip">Bloqueada — falta: N100_INGLES_TECNICO</div>
+      </div>
+
+      <div class="subject" data-id="N305_HISTORIA_ODONTOLOGIA" data-prereqs="QUIMICA,MATEMATICA,FISICA_BIOFISICA,BIOLOGIA_CELULAR,PENSAMIENTO_CIENTIFICO,SOCIEDAD_ESTADO" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N305</div>
+        <div class="meta"><div class="sub-name">N305 — Historia de la Odontología</div><div class="sub-info">A y B — Requiere 1er año</div></div>
+        <div class="tooltip">Bloqueada — falta: (1er año)</div>
+      </div>
+
+      <div class="subject" data-id="N311_CIRUGIA_TRAUMA_I" data-prereqs="N205_MICROBIOLOGIA_II,N207_ODONTO_PREVENTIVA_II,N210_PATOLOGIA_BUCAL,N211_PRECLINICA_QUIRURGICA_ANESTESIA,N201_FISIOLOGIA" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N311</div>
+        <div class="meta"><div class="sub-name">N311 — Cirugía y Traumatología Bucomaxilofacial I</div><div class="sub-info">Anual — Requiere varios</div></div>
+        <div class="tooltip">Bloqueada — falta: N205_MICROBIOLOGIA_II, ...</div>
+      </div>
+
+    </div>
+
+    <!-- 5to Año -->
+    <div class="column" data-year="5">
+      <div class="col-header"><div><div class="col-title">5º Año</div><div class="col-sub">Práctica y clínicas</div></div></div>
+
+      <div class="subject" data-id="N401_ODONTO_REHAB_INTEGRAL" data-prereqs="N302_PRECLINICA_REHAB_PROTETICA,N308_ENDODONCIA_II,N309_PERIODONCIA,N310_ODONTO_RESTAURADORA" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N401</div>
+        <div class="meta"><div class="sub-name">N401 — Odontología Rehabilitadora Integral</div><div class="sub-info">Anual — Requiere N302, N308, N309, N310</div></div>
+        <div class="tooltip">Bloqueada — falta: N302_PRECLINICA_REHAB_PROTETICA, ...</div>
+      </div>
+
+      <div class="subject" data-id="N402_CIRUGIA_TRAUMA_II" data-prereqs="N303_FARMACOLOGIA,N304_MEDICINA_INTERNA,N311_CIRUGIA_TRAUMA_I" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N402</div>
+        <div class="meta"><div class="sub-name">N402 — Cirugía y Traumatología Bucomaxilofacial II</div><div class="sub-info">Anual — Requiere N303, N304, N311</div></div>
+        <div class="tooltip">Bloqueada — falta: N303_FARMACOLOGIA, ...</div>
+      </div>
+
+      <div class="subject" data-id="N403_ODONTO_INTEGRAL_NIÑOS" data-prereqs="N303_FARMACOLOGIA,N304_MEDICINA_INTERNA,N308_ENDODONCIA_II,N309_PERIODONCIA,N310_ODONTO_RESTAURADORA,N311_CIRUGIA_TRAUMA_I" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N403</div>
+        <div class="meta"><div class="sub-name">N403 — Odontología Integral de Niños y Adolescentes</div><div class="sub-info">Anual — Requiere varios</div></div>
+        <div class="tooltip">Bloqueada — falta: N303_FARMACOLOGIA, ...</div>
+      </div>
+
+      <div class="subject" data-id="N405_MATERIALES_III" data-prereqs="N302_PRECLINICA_REHAB_PROTETICA,N310_ODONTO_RESTAURADORA" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N405</div>
+        <div class="meta"><div class="sub-name">N405 — Materiales Dentales III</div><div class="sub-info">A — Requiere N302, N310</div></div>
+        <div class="tooltip">Bloqueada — falta: N302_PRECLINICA_REHAB_PROTETICA, N310_ODONTO_RESTAURADORA</div>
+      </div>
+
+      <div class="subject" data-id="N407_DIAGNOSTICO_IMAGENES_II" data-prereqs="N311_CIRUGIA_TRAUMA_I" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N407</div>
+        <div class="meta"><div class="sub-name">N407 — Diagnóstico por Imágenes II</div><div class="sub-info">A — Requiere N311</div></div>
+        <div class="tooltip">Bloqueada — falta: N311_CIRUGIA_TRAUMA_I</div>
+      </div>
+
+      <div class="subject" data-id="N404_MEDICINA_BUCAL_I" data-prereqs="N304_MEDICINA_INTERNA,N303_FARMACOLOGIA" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N404</div>
+        <div class="meta"><div class="sub-name">N404 — Medicina Bucal I</div><div class="sub-info">B — Requiere N304, N303</div></div>
+        <div class="tooltip">Bloqueada — falta: N304_MEDICINA_INTERNA, N303_FARMACOLOGIA</div>
+      </div>
+
+      <div class="subject" data-id="N409_EPIDEMIOLOGIA_SALUD_POB" data-prereqs="N207_ODONTO_PREVENTIVA_II,N306_BIOESTADISTICA" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N409</div>
+        <div class="meta"><div class="sub-name">N409 — Epidemiología y Salud de las Poblaciones</div><div class="sub-info">B — Requiere N207, N306</div></div>
+        <div class="tooltip">Bloqueada — falta: N207_ODONTO_PREVENTIVA_II, N306_BIOESTADISTICA</div>
+      </div>
+
+    </div>
+
+    <!-- 6to Año -->
+    <div class="column" data-year="6">
+      <div class="col-header"><div><div class="col-title">6º Año</div><div class="col-sub">Cierre y especialización</div></div></div>
+
+      <div class="subject" data-id="N501_ODONTO_INT_ADULTOS" data-prereqs="N401_ODONTO_REHAB_INTEGRAL,N402_CIRUGIA_TRAUMA_II,N404_MEDICINA_BUCAL_I,N405_MATERIALES_III" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N501</div>
+        <div class="meta"><div class="sub-name">N501 — Odontología Integral Adultos (PPS)</div><div class="sub-info">Anual — Requiere varios</div></div>
+        <div class="tooltip">Bloqueada — falta: N401_ODONTO_REHAB_INTEGRAL, ...</div>
+      </div>
+
+      <div class="subject" data-id="N502_CIRUGIA_TRAUMA_III" data-prereqs="N402_CIRUGIA_TRAUMA_II,N404_MEDICINA_BUCAL_I" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N502</div>
+        <div class="meta"><div class="sub-name">N502 — Cirugía y Traumatología Bucomaxilofacial III</div><div class="sub-info">Anual — Requiere N402, N404</div></div>
+        <div class="tooltip">Bloqueada — falta: N402_CIRUGIA_TRAUMA_II, N404_MEDICINA_BUCAL_I</div>
+      </div>
+
+      <div class="subject" data-id="N503_ARTICULACION_DOCENCIA" data-prereqs="N403_ODONTO_INTEGRAL_NIÑOS,N409_EPIDEMIOLOGIA_SALUD_POB" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N503</div>
+        <div class="meta"><div class="sub-name">N503 — Articulación Docencia-Servicios-Investigación (Práctica social educativa)</div><div class="sub-info">Anual — Requiere N403, N409</div></div>
+        <div class="tooltip">Bloqueada — falta: N403_ODONTO_INTEGRAL_NIÑOS, N409_EPIDEMIOLOGIA_SALUD_POB</div>
+      </div>
+
+      <div class="subject" data-id="N509_ODONTO_ADULTO_MAYOR" data-prereqs="N401_ODONTO_REHAB_INTEGRAL,N404_MEDICINA_BUCAL_I" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N509</div>
+        <div class="meta"><div class="sub-name">N509 — Odontología Integral para el Adulto Mayor</div><div class="sub-info">Anual — Requiere N401, N404</div></div>
+        <div class="tooltip">Bloqueada — falta: N401_ODONTO_REHAB_INTEGRAL, N404_MEDICINA_BUCAL_I</div>
+      </div>
+
+      <div class="subject" data-id="N506_ORTODONCIA_I" data-prereqs="N403_ODONTO_INTEGRAL_NIÑOS,N407_DIAGNOSTICO_IMAGENES_II" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N506</div>
+        <div class="meta"><div class="sub-name">N506 — Ortodoncia I</div><div class="sub-info">A — Requiere N403, N407</div></div>
+        <div class="tooltip">Bloqueada — falta: N403_ODONTO_INTEGRAL_NIÑOS, N407_DIAGNOSTICO_IMAGENES_II</div>
+      </div>
+
+      <div class="subject" data-id="N504_MEDICINA_BUCAL_II" data-prereqs="N404_MEDICINA_BUCAL_I" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N504</div>
+        <div class="meta"><div class="sub-name">N504 — Medicina Bucal II</div><div class="sub-info">A — Requiere N404</div></div>
+        <div class="tooltip">Bloqueada — falta: N404_MEDICINA_BUCAL_I</div>
+      </div>
+
+      <div class="subject" data-id="N507_ODONTO_FORENSE" data-prereqs="N213_BIOETICA,N401_ODONTO_REHAB_INTEGRAL" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N507</div>
+        <div class="meta"><div class="sub-name">N507 — Odontología Forense</div><div class="sub-info">A — Requiere N213, N401</div></div>
+        <div class="tooltip">Bloqueada — falta: N213_BIOETICA, N401_ODONTO_REHAB_INTEGRAL</div>
+      </div>
+
+      <div class="subject" data-id="N508_SISTEMA_SALUD_GESTION" data-prereqs="N409_EPIDEMIOLOGIA_SALUD_POB,N507_ODONTO_FORENSE" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N508</div>
+        <div class="meta"><div class="sub-name">N508 — Sistema de Salud y Gestión Clínica</div><div class="sub-info">B — Requiere N409, N507</div></div>
+        <div class="tooltip">Bloqueada — falta: N409_EPIDEMIOLOGIA_SALUD_POB, N507_ODONTO_FORENSE</div>
+      </div>
+
+      <!-- Módulos Asistenciales (electivos) -->
+      <div style="margin-top:10px;font-weight:700">Módulos asistenciales (electivos)</div>
+
+      <div class="subject" data-id="N601_RIESGO_SISTEMICO" data-prereqs="N304_MEDICINA_INTERNA" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N601</div>
+        <div class="meta"><div class="sub-name">N601 — Riesgo Sistémico de la Patología Buco-dental</div><div class="sub-info">Req: N304</div></div>
+        <div class="tooltip">Bloqueada — falta: N304_MEDICINA_INTERNA</div>
+      </div>
+
+      <div class="subject" data-id="N602_ATENCION_PAC_CON_DISCAP" data-prereqs="N304_MEDICINA_INTERNA" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N602</div>
+        <div class="meta"><div class="sub-name">N602 — Atención Odontológica en Pacientes con Discapacidad</div><div class="sub-info">Req: N304</div></div>
+        <div class="tooltip">Bloqueada — falta: N304_MEDICINA_INTERNA</div>
+      </div>
+
+      <div class="subject" data-id="N603_ORTODONCIA_II" data-prereqs="N506_ORTODONCIA_I" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N603</div>
+        <div class="meta"><div class="sub-name">N603 — Ortodoncia II</div><div class="sub-info">Req: N506</div></div>
+        <div class="tooltip">Bloqueada — falta: N506_ORTODONCIA_I</div>
+      </div>
+
+      <div class="subject" data-id="N604_PROGRAMA_RURAL" data-prereqs="N409_EPIDEMIOLOGIA_SALUD_POB,N403_ODONTO_INTEGRAL_NIÑOS" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N604</div>
+        <div class="meta"><div class="sub-name">N604 — Programa rural de atención odontológica</div><div class="sub-info">Req: N409, N403</div></div>
+        <div class="tooltip">Bloqueada — falta: N409_EPIDEMIOLOGIA_SALUD_POB, N403_ODONTO_INTEGRAL_NIÑOS</div>
+      </div>
+
+      <div class="subject" data-id="N605_TRAUMATISMOS_DENTARIOS" data-prereqs="N308_ENDODONCIA_II,N309_PERIODONCIA,N402_CIRUGIA_TRAUMA_II" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N605</div>
+        <div class="meta"><div class="sub-name">N605 — Traumatismos Dentarios</div><div class="sub-info">Req: N308, N309, N402</div></div>
+        <div class="tooltip">Bloqueada — falta: N308_ENDODONCIA_II, ...</div>
+      </div>
+
+      <div class="subject" data-id="N606_TOMO_COMPUTADA" data-prereqs="N407_DIAGNOSTICO_IMAGENES_II" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N606</div>
+        <div class="meta"><div class="sub-name">N606 — Tomografía Computada en la Práctica Clínica Odontológica</div><div class="sub-info">Req: N407</div></div>
+        <div class="tooltip">Bloqueada — falta: N407_DIAGNOSTICO_IMAGENES_II</div>
+      </div>
+
+      <div class="subject" data-id="N607_SEQUEDAD_BUCAL" data-prereqs="N404_MEDICINA_BUCAL_I" data-area="basicas" tabindex="0">
+        <div class="dot c-basicas">N607</div>
+        <div class="meta"><div class="sub-name">N607 — Atención Integral de pacientes con Sequedad Bucal</div><div class="sub-info">Req: N404</div></div>
+        <div class="tooltip">Bloqueada — falta: N404_MEDICINA_BUCAL_I</div>
+      </div>
+
+      <div class="subject" data-id="N608_MODULO_BAJA_COMPLEJIDAD" data-prereqs="N308_ENDODONCIA_II,N310_ODONTO_RESTAURADORA" data-area="optativa" tabindex="0">
+        <div class="dot c-optativa">N608</div>
+        <div class="meta"><div class="sub-name">N608 — Módulo Asistencial Integrado de Baja Complejidad</div><div class="sub-info">Req: N308, N310</div></div>
+        <div class="tooltip">Bloqueada — falta: N308_ENDODONCIA_II, N310_ODONTO_RESTAURADORA</div>
+      </div>
+
+      <div class="subject" data-id="N609_NUEVAS_TECNOLOGIAS" data-prereqs="N302_PRECLINICA_REHAB_PROTETICA,N407_DIAGNOSTICO_IMAGENES_II" data-area="preclinica" tabindex="0">
+        <div class="dot c-preclinica">N609</div>
+        <div class="meta"><div class="sub-name">N609 — Nuevas Tecnologías en Odontología Rehabilitadora</div><div class="sub-info">Req: N302, N407</div></div>
+        <div class="tooltip">Bloqueada — falta: N302_PRECLINICA_REHAB_PROTETICA, N407_DIAGNOSTICO_IMAGENES_II</div>
+      </div>
+
+      <div class="subject" data-id="N610_URGENCIAS_ODONTO" data-prereqs="N304_MEDICINA_INTERNA,N308_ENDODONCIA_II" data-area="clinica" tabindex="0">
+        <div class="dot c-clinica">N610</div>
+        <div class="meta"><div class="sub-name">N610 — Módulo Asistencial de Urgencias Odontológicas</div><div class="sub-info">Req: N304, N308</div></div>
+        <div class="tooltip">Bloqueada — falta: N304_MEDICINA_INTERNA, N308_ENDODONCIA_II</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="legend">
+    <span><span class="lg-dot" style="background:linear-gradient(180deg,#c7f0e6,#9ad3bc)"></span> Básicas</span>
+    <span><span class="lg-dot" style="background:linear-gradient(180deg,#f9d1d5,#f7c6c7)"></span> Clínica</span>
+    <span><span class="lg-dot" style="background:linear-gradient(180deg,#fff3c9,#fce3a6)"></span> Preclínica</span>
+    <span><span class="lg-dot" style="background:linear-gradient(180deg,#dfe9ff,#c7d9ff)"></span> Optativa</span>
+  </div>
+</main>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'malla_odontologia_uba_v1';
+  const board = document.getElementById('board');
+
+  function getSubjects(){
+    const nodes = Array.from(board.querySelectorAll('.subject'));
+    return nodes.map(el => ({
+      el,
+      id: el.dataset.id,
+      prereqs: (el.dataset.prereqs||'').split(',').map(s=>s.trim()).filter(Boolean),
+      area: el.dataset.area || 'basicas',
+    }));
+  }
+
+  function loadApproved(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return new Set();
+      const arr = JSON.parse(raw);
+      return new Set(Array.isArray(arr) ? arr : []);
+    }catch(e){ console.warn('leer progreso', e); return new Set(); }
+  }
+  function saveApproved(set){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); }catch(e){ console.warn('guardar', e); }
+  }
+
+  function updateLocking(){
+    const approved = loadApproved();
+    const subs = getSubjects();
+    subs.forEach(s=>{
+      const missing = s.prereqs.filter(p => !approved.has(p));
+      const el = s.el;
+      if(approved.has(s.id)){
+        el.classList.add('approved'); el.classList.remove('locked');
+        const tt = el.querySelector('.tooltip'); if(tt) tt.textContent = 'Aprobada';
+      } else if(missing.length === 0){
+        el.classList.remove('locked'); el.classList.remove('approved');
+        const tt = el.querySelector('.tooltip'); if(tt) tt.textContent = 'Haz clic para marcar como aprobada';
+      } else {
+        el.classList.add('locked'); el.classList.remove('approved');
+        const tt = el.querySelector('.tooltip'); if(tt) tt.textContent = 'Bloqueada — falta: ' + missing.join(', ');
+      }
+      el.setAttribute('aria-locked', missing.length>0 ? 'true' : 'false');
+    });
+    // update small dots color via classes (dots already have classes set)
+  }
+
+  function showTempMessage(anchorEl, text, ms=1800){
+    const msg = document.createElement('div');
+    msg.style.position='absolute'; msg.style.zIndex=9999; msg.style.background='rgba(17,24,39,0.95)';
+    msg.style.color='white'; msg.style.padding='8px 10px'; msg.style.borderRadius='8px'; msg.style.fontSize='13px';
+    msg.style.boxShadow='0 10px 30px rgba(2,6,23,0.3)';
+    const rect = anchorEl.getBoundingClientRect();
+    msg.style.left = (rect.left + rect.width/2) + 'px';
+    msg.style.top = (rect.top - 44) + 'px';
+    msg.style.transform = 'translateX(-50%)';
+    msg.textContent = text;
+    document.body.appendChild(msg);
+    setTimeout(()=> msg.style.opacity = '0', ms-300);
+    setTimeout(()=> msg.remove(), ms);
+  }
+
+  function toggleApproval(id){
+    const approved = loadApproved();
+    const subs = getSubjects();
+    const me = subs.find(s=>s.id===id);
+    if(!me) return;
+    const missing = me.prereqs.filter(p => !approved.has(p));
+    if(approved.has(id)){
+      approved.delete(id); saveApproved(approved); updateLocking(); return;
+    }
+    if(missing.length>0){ showTempMessage(me.el, 'No puedes aprobar. Falta: ' + missing.join(', '), 2200); return; }
+    approved.add(id); saveApproved(approved); updateLocking();
+  }
+
+  board.addEventListener('click', (ev)=>{
+    const subj = ev.target.closest('.subject');
+    if(!subj) return;
+    const id = subj.dataset.id;
+    const approved = loadApproved();
+    const missing = (subj.dataset.prereqs||'').split(',').map(s=>s.trim()).filter(Boolean).filter(p => !approved.has(p));
+    if(missing.length>0){ showTempMessage(subj, 'Bloqueada — falta: ' + missing.join(', '), 2000); return; }
+    toggleApproval(id);
+  });
+
+  board.addEventListener('keydown', (ev)=>{
+    if(ev.key !== 'Enter' && ev.key !== ' ') return;
+    const subj = ev.target.closest('.subject');
+    if(!subj) return;
+    ev.preventDefault();
+    const id = subj.dataset.id;
+    const approved = loadApproved();
+    const missing = (subj.dataset.prereqs||'').split(',').map(s=>s.trim()).filter(Boolean).filter(p => !approved.has(p));
+    if(missing.length>0){ showTempMessage(subj, 'Bloqueada — falta: ' + missing.join(', '), 2000); return; }
+    toggleApproval(id);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    if(confirm('¿Resetear todo el progreso?')){ localStorage.removeItem(STORAGE_KEY); updateLocking(); }
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', ()=>{
+    const approved = Array.from(loadApproved());
+    const subs = getSubjects().map(s=>({id:s.id, prereqs:s.prereqs, area:s.area}));
+    const payload = {approved, subjects: subs, exportedAt: new Date().toISOString()};
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+    const el = document.createElement('a'); el.setAttribute('href', dataStr); el.setAttribute('download', 'malla_progreso_export.json'); document.body.appendChild(el); el.click(); el.remove();
+  });
+
+  function detectCycles(){
+    const subs = getSubjects();
+    const g = new Map(subs.map(s=>[s.id, s.prereqs]));
+    const visited = new Set(), stack = new Set(), cycles = [];
+    function dfs(u, path){
+      if(stack.has(u)){ cycles.push(path.concat(u)); return; }
+      if(visited.has(u)) return;
+      visited.add(u); stack.add(u);
+      const neigh = g.get(u) || [];
+      neigh.forEach(v=>{ if(g.has(v)) dfs(v, path.concat(u)); });
+      stack.delete(u);
+    }
+    subs.forEach(s=>dfs(s.id, []));
+    if(cycles.length) console.warn('Se detectaron ciclos en prerrequisitos:', cycles);
+  }
+
+  detectCycles();
+  updateLocking();
+
+  window.__malla = { getSubjects: getSubjects, loadApproved: loadApproved, toggleApproval: toggleApproval, updateLocking: updateLocking };
+})();
+</script>
+
+</body>
+</html>
+```
